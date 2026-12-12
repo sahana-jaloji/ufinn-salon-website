@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img"><title>Illustrated portrait of Nirmala, massage therapist</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e6e0"/><stop offset="1" stop-color="#ebc3be"/></linearGradient></defs>
+<rect width="400" height="480" fill="url(#bg)"/>
+<circle cx="200" cy="210" r="150" fill="#fbf6f1" opacity=".55"/>
+<path d="M108 200C92 330 104 430 128 470h144c24-40 36-140 20-270 0-84-45-110-92-110s-92 26-92 110z" fill="#1f1518"/>
+<path d="M45 480C45 400 115 372 200 372s155 28 155 108z" fill="#8a5560"/>
+<path d="M162 374l38 58 38-58z" fill="#d49a72"/>
+<rect x="172" y="300" width="56" height="85" rx="22" fill="#d49a72"/>
+<ellipse cx="130" cy="240" rx="11" ry="19" fill="#dba37c"/><ellipse cx="270" cy="240" rx="11" ry="19" fill="#dba37c"/>
+<ellipse cx="200" cy="232" rx="70" ry="88" fill="#dba37c"/>
+<path d="M128 232C124 138 164 116 206 118c46 2 72 30 68 114-10-56-34-74-70-74-32 0-56 18-76 74z" fill="#1f1518"/>
+<circle cx="130" cy="266" r="6" fill="#b8935a"/><circle cx="270" cy="266" r="6" fill="#b8935a"/>
+<circle cx="172" cy="236" r="5" fill="#1f1518"/><circle cx="228" cy="236" r="5" fill="#1f1518"/>
+<path d="M156 219q16-8 32 0M212 219q16-8 32 0" fill="none" stroke="#1f1518" stroke-width="4" stroke-linecap="round"/>
+<path d="M200 240q-8 24 0 28q8-4 0-28" fill="none" stroke="#b97a56" stroke-width="3" stroke-linecap="round"/>
+<path d="M178 291q22 20 44 0" fill="none" stroke="#a14a56" stroke-width="5" stroke-linecap="round"/>
+<circle cx="200" cy="205" r="3.500" fill="#b5555f"/>
+</svg>

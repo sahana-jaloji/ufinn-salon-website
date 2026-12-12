@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img"><title>Illustrated portrait of Raj, hair artist</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e6e0"/><stop offset="1" stop-color="#ebc3be"/></linearGradient></defs>
+<rect width="400" height="480" fill="url(#bg)"/>
+<circle cx="200" cy="210" r="150" fill="#fbf6f1" opacity=".55"/>
+<path d="M30 480C30 395 105 365 200 365s170 30 170 115z" fill="#3b2b30"/>
+<path d="M170 365l30 38 30-38" fill="none" stroke="#e7d5b5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="168" y="300" width="64" height="85" rx="24" fill="#c98e66"/>
+<ellipse cx="122" cy="236" rx="12" ry="21" fill="#c98e66"/><ellipse cx="278" cy="236" rx="12" ry="21" fill="#c98e66"/>
+<ellipse cx="200" cy="228" rx="78" ry="96" fill="#d49a72"/>
+<path d="M121 215C114 128 160 104 205 104c52 0 84 30 76 111-12-45-40-66-81-66s-66 24-79 66z" fill="#1f1518"/>
+<path d="M124 240c6 78 46 104 76 104s70-26 76-104c-10 40-36 52-76 52s-66-12-76-52z" fill="#2a1c20"/>
+<path d="M176 304q24 22 48 0q-24 9-48 0z" fill="#fff"/>
+<path d="M170 300q30 -14 60 0" fill="none" stroke="#1f1518" stroke-width="5" stroke-linecap="round"/>
+<circle cx="170" cy="228" r="5.500" fill="#1f1518"/><circle cx="230" cy="228" r="5.500" fill="#1f1518"/>
+<path d="M153 210q17-9 34 0M213 210q17-9 34 0" fill="none" stroke="#1f1518" stroke-width="5" stroke-linecap="round"/>
+<path d="M200 232q-9 28 0 33q9-5 0-33" fill="none" stroke="#b97a56" stroke-width="3" stroke-linecap="round"/>
+<g fill="none" stroke="#b8935a" stroke-width="3" stroke-linecap="round"><circle cx="318" cy="418" r="8"/><circle cx="318" cy="440" r="8"/><path d="M324 424l30-30M324 434l30 30"/></g>
+</svg>
