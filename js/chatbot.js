@@ -4,7 +4,7 @@
 ========================================= */
 
 // FastAPI backend URL
-const API_URL = "https://ufinn-salon-website.onrender.com";
+const API_URL = "https://ufinn-salon-website.onrender.com/chat";
 
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Display error message
             const errorMessage = error instanceof TypeError
-                ? "I can't reach the chatbot API. Check that the backend is running at http://127.0.0.1:8000 and that CORS allows http://localhost:3000."
+                ? "I can't reach the chatbot API. Check that the Render backend is running and that its CORS settings allow this website."
                 : error.message || "Sorry, I couldn't generate an answer. Please try again.";
 
             displayMessage(errorMessage, "bot-message");

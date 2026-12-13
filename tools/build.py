@@ -35,7 +35,7 @@ def page(key, title, desc, body, hero_preload=None):
 <link rel="icon" href="/assets/img/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-{pre}<link rel="stylesheet" href="/css/style.css">
+{pre}<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/chatbot.css">
 <script type="application/ld+json">{ld(url)}</script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,7 +53,25 @@ def page(key, title, desc, body, hero_preload=None):
 <div><h4>Visit</h4><address style="font-style:normal"><p>{ADDR}</p><p style="margin-top:8px"><a href="tel:{PHONE_TEL}">099723 13816</a><br>Open until 9:30 PM</p></address></div>
 </div><div class="fbottom"><span>© 2026 U Finn Unisex Salon, Mysuru</span><span>Hair salon · Hair spa · Face massage</span></div></div></footer>
 <a class="wa" href="{WA}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp us</a>
-<script src="/js/main.js" defer></script></body></html>'''
+<!-- Shared AI chatbot: included by this common template on every generated page -->
+<div id="chatbot-container">
+  <button id="chatbot-toggle" type="button" aria-label="Open U Finn assistant">Chat with us</button>
+  <div id="chatbot-window" role="dialog" aria-label="U Finn Assistant" aria-modal="false">
+    <div class="chat-header">
+      <h3>U Finn Assistant</h3>
+      <button id="chatbot-close" type="button" aria-label="Close chatbot">×</button>
+    </div>
+    <div id="chat-messages" aria-live="polite">
+      <div class="bot-message">Hello! Welcome to U Finn Unisex Salon. How can I help you today?</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="user-input" placeholder="Ask about our services..." autocomplete="off" aria-label="Your message">
+      <button id="send-button" type="button">Send</button>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js" defer></script>
+<script src="/js/chatbot.js" defer></script></body></html>'''
 
 ICON = {
  "cut":'<svg viewBox="0 0 32 32"><circle cx="9" cy="9" r="3.5"/><circle cx="9" cy="23" r="3.5"/><path d="M12 11l16 13M12 21L28 8"/></svg>',

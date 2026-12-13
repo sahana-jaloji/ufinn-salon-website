@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/chatbot.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "name": "U Finn Unisex Salon", "image": "https://ufinn-salon.vercel.app/assets/img/storefront.webp", "url": "https://ufinn-salon.vercel.app", "telephone": "+919972313816", "priceRange": "₹₹", "address": {"@type": "PostalAddress", "streetAddress": "Abhishek Circle, Main Road, Lokanayaka Nagar, Vijay Nagar 2nd Stage", "addressLocality": "Mysuru", "addressRegion": "Karnataka", "postalCode": "570017", "addressCountry": "IN"}, "geo": {"@type": "GeoCoordinates", "latitude": 12.3410164, "longitude": 76.6150299}, "closes": "21:30", "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "98"}, "hasMap": "https://maps.app.goo.gl/cbpHfT89MfHi4xAP8", "sameAs": ["https://www.instagram.com/ufinn.unisexsalon/", "https://www.instagram.com/ufinn_salon/"]}</script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,4 +27,22 @@
 <div><h4>Visit</h4><address style="font-style:normal"><p>Abhishek Circle, Main Road, Lokanayaka Nagar, Vijay Nagar 2nd Stage, Mahadeshwara Badavane Layout, Mysuru, Karnataka 570017</p><p style="margin-top:8px"><a href="tel:+919972313816">099723 13816</a><br>Open until 9:30 PM</p></address></div>
 </div><div class="fbottom"><span>© 2026 U Finn Unisex Salon, Mysuru</span><span>Hair salon · Hair spa · Face massage</span></div></div></footer>
 <a class="wa" href="https://wa.me/919972313816?text=Hi%20U%20Finn%2C%20I%27d%20like%20to%20book%20an%20appointment" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp us</a>
-<script src="/js/main.js" defer></script></body></html>
+<!-- Shared AI chatbot: included by this common template on every generated page -->
+<div id="chatbot-container">
+  <button id="chatbot-toggle" type="button" aria-label="Open U Finn assistant">Chat with us</button>
+  <div id="chatbot-window" role="dialog" aria-label="U Finn Assistant" aria-modal="false">
+    <div class="chat-header">
+      <h3>U Finn Assistant</h3>
+      <button id="chatbot-close" type="button" aria-label="Close chatbot">×</button>
+    </div>
+    <div id="chat-messages" aria-live="polite">
+      <div class="bot-message">Hello! Welcome to U Finn Unisex Salon. How can I help you today?</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="user-input" placeholder="Ask about our services..." autocomplete="off" aria-label="Your message">
+      <button id="send-button" type="button">Send</button>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js" defer></script>
+<script src="/js/chatbot.js" defer></script></body></html>

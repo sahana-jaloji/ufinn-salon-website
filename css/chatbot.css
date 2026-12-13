@@ -16,7 +16,7 @@
     font-family: "Jost", sans-serif;
     position: fixed;
     right: 28px;
-    bottom: 90px;
+    bottom: 150px;
     z-index: 9999;
 }
 
@@ -28,7 +28,7 @@
 #chatbot-toggle {
     position: fixed;
     right: 28px;
-    bottom: 25px;
+    bottom: 86px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -274,13 +274,13 @@
 @media (max-width: 480px) {
     #chatbot-toggle {
         right: 16px;
-        bottom: 18px;
+        bottom: 76px;
         padding: 13px 20px;
         font-size: 14px;
     }
     #chatbot-window {
         right: 12px;
-        bottom: 78px;
+        bottom: 135px;
         width: calc(100vw - 24px);
         height: min(520px, calc(100dvh - 105px));
         border-radius: 18px;
