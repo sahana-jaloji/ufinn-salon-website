@@ -1,400 +1,107 @@
+"""Lightweight PDF retrieval for the U Finn Salon chatbot.
 
+No PyTorch, sentence-transformers, LangChain, or ChromaDB is loaded.
+"""
 import os
-import uuid
+import re
 from pathlib import Path
-from threading import Lock
+from collections import Counter
 
-import chromadb
 from dotenv import load_dotenv
-from langchain_core.documents import Document
-from langchain_community.document_loaders.pdf import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from sentence_transformers import SentenceTransformer
-from langchain_groq import ChatGroq
-
-
-# --------------------------------------------------
-# 1. PATH CONFIGURATION
-# --------------------------------------------------
-
-BASE_DIR = Path(__file__).resolve().parent
-KNOWLEDGE_BASE_PATH = BASE_DIR.parent / "Knowledge"
-
-VECTOR_STORE_PATH = (
-    BASE_DIR
-    / "Ufinn_RAG_Chatbot"
-    / "VectorStore"
-)
-
-load_dotenv(BASE_DIR / ".env")
-
-
-# --------------------------------------------------
-# 2. MEMORY OPTIMIZATION
-# --------------------------------------------------
-
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
-
-try:
-    import torch
-    torch.set_num_threads(1)
-except Exception:
-    pass
-
-
-# --------------------------------------------------
-# 3. EMBEDDING MANAGER
-# --------------------------------------------------
-
-class EmbeddingManager:
-
-    def __init__(self, model_name="all-MiniLM-L6-v2"):
-
-        self.model_name = model_name
-        self.model = None
-        self.lock = Lock()
-
-    def load_model(self):
-
-        if self.model is None:
-
-            with self.lock:
-
-                if self.model is None:
-
-                    print("Loading Sentence Transformer...")
-
-                    self.model = SentenceTransformer(
-                        self.model_name,
-                        device="cpu"
-                    )
-
-                    self.model.eval()
-
-                    print("Embedding model loaded.")
-
-        return self.model
-
-    def generate_embedding(self, texts):
-
-        if isinstance(texts, str):
-            texts = [texts]
-
-        model = self.load_model()
-
-        embeddings = model.encode(
-            texts,
-            batch_size=8,
-            show_progress_bar=False,
-            convert_to_numpy=True
-        )
-
-        return embeddings
-
-
-embedding_manager = EmbeddingManager()
-
-
-# --------------------------------------------------
-# 4. VECTOR STORE MANAGER
-# --------------------------------------------------
-
-class VectorStoreManager:
-
-    def __init__(
-        self,
-        persist_directory=VECTOR_STORE_PATH,
-        collection_name="pdf_documents"
-    ):
-
-        self.persist_directory = str(persist_directory)
-
-        self.client = chromadb.PersistentClient(
-            path=self.persist_directory
-        )
-
-        self.collection = self.client.get_or_create_collection(
-            name=collection_name,
-            metadata={
-                "description": "U Finn Salon PDF knowledge"
-            }
-        )
-
-        print(
-            "Existing vector count:",
-            self.collection.count()
-        )
-
-    def add_documents(self, documents, embeddings):
-
-        if len(documents) != len(embeddings):
-            raise ValueError(
-                "Documents and embeddings count mismatch."
-            )
-
-        # Insert in batches to limit temporary memory usage.
-        batch_size = 64
-
-        for start in range(0, len(documents), batch_size):
-
-            end = start + batch_size
-
-            batch_docs = documents[start:end]
-            batch_embeddings = embeddings[start:end]
-
-            ids = [
-                f"doc_{uuid.uuid4()}"
-                for _ in batch_docs
-            ]
-
-            self.collection.add(
-                ids=ids,
-                documents=[
-                    doc.page_content
-                    for doc in batch_docs
-                ],
-                metadatas=[
-                    dict(doc.metadata)
-                    for doc in batch_docs
-                ],
-                embeddings=[
-                    embedding.tolist()
-                    for embedding in batch_embeddings
-                ]
-            )
-
-        print("Documents successfully added to ChromaDB.")
-
-    def count(self):
-        return self.collection.count()
-
-
-vector_store = VectorStoreManager()
-
-
-# --------------------------------------------------
-# 5. LOAD PDF DOCUMENTS ONLY WHEN VECTOR IS EMPTY
-# --------------------------------------------------
-
-def load_all_pdfs():
-
-    all_docs = []
-
-    if not KNOWLEDGE_BASE_PATH.exists():
-        raise FileNotFoundError(
-            f"Knowledge folder not found: {KNOWLEDGE_BASE_PATH}"
-        )
-
-    for pdf_file in KNOWLEDGE_BASE_PATH.glob("*.pdf"):
-
-        print("Reading PDF:", pdf_file.name)
-
-        loader = PyPDFLoader(str(pdf_file))
-
-        documents = loader.load()
-
-        all_docs.extend(documents)
-
-    print("Total PDF pages loaded:", len(all_docs))
-
-    return all_docs
-
-
-def split_docs_into_chunks(documents):
-
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=50
-    )
-
-    chunks = splitter.split_documents(documents)
-
-    print("Total chunks created:", len(chunks))
-
-    return chunks
-
-
-# --------------------------------------------------
-# 6. CHECK VECTOR DATABASE BEFORE DOCUMENT EMBEDDINGS
-# --------------------------------------------------
-
-def initialize_vector_database():
-
-    existing_count = vector_store.count()
-
-    if existing_count > 0:
-
-        print("----------------------------------")
-        print("Existing vectors found:", existing_count)
-        print("Skipping PDF ingestion.")
-        print("Skipping document embeddings.")
-        print("Only query embeddings will be generated.")
-        print("----------------------------------")
-
-        return
-
-    print("----------------------------------")
-    print("Vector database is EMPTY.")
-    print("Starting PDF ingestion...")
-    print("----------------------------------")
-
-    documents = load_all_pdfs()
-
-    if not documents:
-        raise RuntimeError(
-            "No PDF documents found in Knowledge folder."
-        )
-
-    chunks = split_docs_into_chunks(documents)
-
-    if not chunks:
-        raise RuntimeError(
-            "No text chunks were generated from PDFs."
-        )
-
-    print("Generating document embeddings...")
-
-    embeddings = embedding_manager.generate_embedding(
-        [doc.page_content for doc in chunks]
-    )
-
-    vector_store.add_documents(
-        chunks,
-        embeddings
-    )
-
-    print("PDF ingestion completed successfully.")
-
-
-# IMPORTANT: Check vector count before loading PDFs or embeddings.
-initialize_vector_database()
-
-
-# --------------------------------------------------
-# 7. RAG RETRIEVER
-# --------------------------------------------------
-
-class RAGRetriever:
-
-    def __init__(self, vector_store, embedding_manager):
-
-        self.vector_store = vector_store
-        self.embedding_manager = embedding_manager
-
-    def retrieve(self, query, top_k=3):
-
-        count = self.vector_store.count()
-
-        if count == 0:
-            raise RuntimeError(
-                "Vector database is empty."
-            )
-
-        # Generate embedding ONLY for the user's query.
-        query_embedding = (
-            self.embedding_manager.generate_embedding(
-                [query]
-            )[0]
-        )
-
-        results = self.vector_store.collection.query(
-            query_embeddings=[
-                query_embedding.tolist()
-            ],
-            n_results=min(top_k, count),
-            include=[
-                "documents",
-                "metadatas",
-                "distances"
-            ]
-        )
-
-        retrieved_docs = []
-
-        if results["documents"] and results["documents"][0]:
-
-            for i, document in enumerate(
-                results["documents"][0]
-            ):
-
-                retrieved_docs.append({
-                    "document": document,
-                    "metadata": results["metadatas"][0][i],
-                    "distance": results["distances"][0][i],
-                    "rank": i + 1
-                })
-
-        return retrieved_docs
-
-
-rag_retriever = RAGRetriever(
-    vector_store,
-    embedding_manager
-)
-
-
-# --------------------------------------------------
-# 8. GROQ LLM
-# --------------------------------------------------
+from groq import Groq
+from pypdf import PdfReader
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+KNOWLEDGE_BASE_PATH = BASE_DIR / "Knowledge"
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-
 if not GROQ_API_KEY:
+    raise RuntimeError("GROQ_API_KEY is missing. Add it in Render Environment Variables.")
 
-    raise ValueError(
-        "GROQ_API_KEY is missing. Configure it in Render."
-    )
+# Keep each PDF page as a small text passage. This salon knowledge base is small,
+# so keyword retrieval avoids loading a large embedding model into RAM.
+def _load_passages():
+    passages = []
+    if not KNOWLEDGE_BASE_PATH.exists():
+        print(f"Knowledge folder not found: {KNOWLEDGE_BASE_PATH}")
+        return passages
 
-llm = ChatGroq(
-    api_key=GROQ_API_KEY,
-    model="openai/gpt-oss-20b",
-    temperature=0.2,
-    max_tokens=700
-)
+    for pdf_path in sorted(KNOWLEDGE_BASE_PATH.glob("*.pdf")):
+        try:
+            reader = PdfReader(str(pdf_path))
+            for page_number, page in enumerate(reader.pages, start=1):
+                text = (page.extract_text() or "").strip()
+                if text:
+                    # Split long pages into overlapping passages for better matching.
+                    step = 850
+                    for start in range(0, len(text), 750):
+                        chunk = text[start:start + step].strip()
+                        if chunk:
+                            passages.append({
+                                "source": pdf_path.name,
+                                "page": page_number,
+                                "text": chunk,
+                            })
+        except Exception as exc:
+            print(f"Could not read {pdf_path.name}: {exc}")
+    print(f"Loaded {len(passages)} knowledge passages from PDFs")
+    return passages
 
 
-# --------------------------------------------------
-# 9. GENERATE FINAL ANSWER
-# --------------------------------------------------
+class LightweightRetriever:
+    def __init__(self, passages):
+        self.passages = passages
 
-def generate_output(query, rag_retriever, llm):
+    @staticmethod
+    def _terms(text):
+        words = re.findall(r"[a-z0-9]+", text.lower())
+        ignored = {"the", "and", "for", "are", "you", "your", "what", "where", "when", "how", "can", "does", "with", "from", "this", "that", "have", "has", "was", "will", "our", "about", "please"}
+        return [word for word in words if len(word) > 2 and word not in ignored]
 
-    results = rag_retriever.retrieve(
-        query,
-        top_k=3
-    )
+    def retrieve(self, query, top_k=4, score_threshold=0):
+        query_terms = set(self._terms(query))
+        if not query_terms:
+            return []
+        ranked = []
+        for item in self.passages:
+            passage_terms = set(self._terms(item["text"]))
+            score = len(query_terms & passage_terms)
+            if score > score_threshold:
+                ranked.append((score, item))
+        ranked.sort(key=lambda pair: pair[0], reverse=True)
+        return [item for _, item in ranked[:top_k]]
 
+
+rag_retriever = LightweightRetriever(_load_passages())
+# Preserve the variable name expected by backend/app.py.
+llm = Groq(api_key=GROQ_API_KEY)
+
+
+def generate_output(query, rag_retriever, llm, top_k=4):
+    matches = rag_retriever.retrieve(query, top_k=top_k)
     context = "\n\n".join(
-        doc["document"]
-        for doc in results
+        f"Source: {item['source']} (page {item['page']})\n{item['text']}"
+        for item in matches
     )
-
     if not context:
+        context = "No matching passage was found in the salon knowledge documents. Do not invent salon-specific details."
 
-        context = (
-            "No relevant information was found "
-            "in the salon knowledge database."
-        )
+    prompt = f"""You are the helpful customer-service assistant for U Finn Unisex Salon.
+Answer the customer's question using only the salon information in the context below.
+If the context does not contain the answer, say you cannot confirm that detail and suggest contacting the salon directly.
+Be friendly, concise, and do not invent prices, services, timings, or policies.
 
-    prompt = f"""
-You are the U Finn Unisex Salon assistant.
-
-Answer the user's question using the supplied context.
-
-Do not invent prices, services, timings, or policies.
-
-If the context does not contain the answer,
-politely suggest contacting the salon.
-
-Context:
+SALON KNOWLEDGE:
 {context}
 
-Customer question:
+CUSTOMER QUESTION:
 {query}
 """
-
-    response = llm.invoke(prompt)
-
-    return response.content
+    response = llm.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.2,
+        max_tokens=500,
+    )
+    return response.choices[0].message.content or "Sorry, I couldn't generate an answer. Please contact U Finn Salon directly."
